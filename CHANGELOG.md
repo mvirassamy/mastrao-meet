@@ -1255,6 +1255,7 @@ and this project adheres to
 
 ### Fixed
 
+- 🐛(backend) put a timeout on every LiveKit API call
 - 🐛(frontend) render the dedicated error and loading states in the local
   preview gallery
 - 🐛(backend) disable server-side cursors for transaction pooling #180
