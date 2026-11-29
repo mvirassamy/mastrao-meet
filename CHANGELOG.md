@@ -1,5 +1,9 @@
 # Changelog
 
+- 2026-11-29: Switch the workspace sidebar to Platform's light look: a
+  near-white bar set off by a line, a soft blue current page, the dark logo
+  and a white profile block.
+
 - 2026-11-20: Select the exact retained metadata collector and LiveKit renderer
   OCI archives from protected run 44638484329 attempt 2, and refresh evidence
   by rescanning those immutable bytes instead of rebuilding drifting images.
