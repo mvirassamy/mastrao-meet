@@ -63,11 +63,13 @@ export const MeetSidebarNav = ({
         backgroundColor: isActive ? 'var(--sidebar-active)' : 'transparent',
         color: isActive ? 'var(--sidebar-active-foreground)' : 'foreground',
         fontSize: '0.875rem',
-        fontWeight: 400,
+        fontWeight: isActive ? 500 : 400,
         textDecoration: 'none',
         _hover: {
-          backgroundColor: isActive ? 'var(--sidebar-active)' : 'accent',
-          color: 'var(--sidebar-active-foreground)',
+          backgroundColor: isActive ? 'var(--sidebar-active)' : 'muted',
+          color: isActive
+            ? 'var(--sidebar-active-foreground)'
+            : 'var(--heading-foreground)',
         },
         _focusVisible: {
           outline: '2px solid',

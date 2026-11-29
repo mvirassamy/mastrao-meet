@@ -30,7 +30,7 @@ export const MeetSidebar = ({
 
   return (
     <div
-      // Bleu nuit surface: its colours live in mastrao-theme.css.
+      // Light surface: its colours live in mastrao-theme.css.
       className={`meet-sidebar ${css({
         display: 'flex',
         width: '100%',
@@ -83,7 +83,7 @@ export const MeetSidebar = ({
           display: 'flex',
           justifyContent: 'center',
           padding: collapsed ? '12px 8px' : '12px',
-          borderTop: '1px solid token(colors.border)',
+          borderTop: '1px solid var(--workspace-line-strong)',
         })}
       >
         <div className={css({ minWidth: 0, flex: collapsed ? 'none' : 1 })}>

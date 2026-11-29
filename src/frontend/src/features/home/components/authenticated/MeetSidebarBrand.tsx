@@ -10,10 +10,10 @@ type MeetSidebarBrandProps = {
   toggleLabel: string
 }
 
-/** The light mark Platform shows on its Bleu nuit sidebar. */
+/** The dark mark Platform shows on its light sidebar. */
 const MastraoLogo = () => (
   <img
-    src="/assets/mastrao-logo-light.png"
+    src="/assets/mastrao-logo.png"
     alt=""
     aria-hidden="true"
     width={29}

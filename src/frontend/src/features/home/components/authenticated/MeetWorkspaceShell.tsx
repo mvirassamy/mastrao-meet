@@ -67,7 +67,8 @@ export const MeetWorkspaceShell = ({
             width: collapsed ? '70px' : '260px',
             flexShrink: 0,
             overflow: 'hidden',
-            borderRight: '1px solid token(colors.border)',
+            // The line that sets the light sidebar off, as on Platform.
+            borderRight: '1px solid var(--workspace-line-strong)',
             // Same motion as the Mastrao application sidebar: 200 ms, linear.
             transition: 'width 200ms linear',
             _motionReduce: { transition: 'none' },
