@@ -174,7 +174,7 @@ def test_create_livekit_client_gives_up_on_a_quiet_livekit(fake_livekit, setting
 
     def delete_room():
         try:
-            RoomManagement.delete_room("room-abc")
+            RoomManagement().delete_room("room-abc")
         except RoomManagementException as error:
             raised.append(error)
 
@@ -202,7 +202,7 @@ def test_create_livekit_client_lets_an_answer_through(fake_livekit, settings):
     }
     settings.LIVEKIT_API_TIMEOUT_SECONDS = 1
 
-    RoomManagement.delete_room("room-abc")
+    RoomManagement().delete_room("room-abc")
 
 
 class TimingOutClient:
@@ -255,7 +255,7 @@ def delete_dispatch_rule():
             id="update_metadata",
         ),
         pytest.param(
-            lambda: RoomManagement.delete_room("room"),
+            lambda: RoomManagement().delete_room("room"),
             RoomManagementException,
             id="delete_room",
         ),
