@@ -10,7 +10,7 @@ import {
   type TrackReference,
   type TrackReferenceOrPlaceholder,
 } from '@livekit/components-core'
-import { RoomEvent, Track } from 'livekit-client'
+import { ConnectionState, RoomEvent, Track } from 'livekit-client'
 import { RecordingParticipantTile } from './RecordingParticipantTile'
 
 const RECORDING_SOURCES = [
@@ -20,6 +20,7 @@ const RECORDING_SOURCES = [
 const RECORDING_START_POLL_MS = 100
 const AUDIO_ONLY_START_DELAY_MS = 500
 const FRAME_DECODE_TIMEOUT_MS = 5_000
+const CONNECTED_ROOM_START_FALLBACK_MS = 5_000
 
 function RecordingLifecycle() {
   const room = useRoomContext()
@@ -27,15 +28,25 @@ function RecordingLifecycle() {
 
   useEffect(() => {
     const startedAt = Date.now()
+    let connectedAt =
+      room.state === ConnectionState.Connected ? Date.now() : null
+
     const startRecording = () => {
       if (recordingStarted.current) return
       recordingStarted.current = true
       // LiveKit Egress consumes this exact browser-console signal.
       console.log('START_RECORDING')
     }
+    const markRoomConnected = () => {
+      connectedAt ??= Date.now()
+    }
     const finishRecording = () => {
       if (!recordingStarted.current) return
       console.log('END_RECORDING')
+    }
+    const markRoomDisconnected = () => {
+      connectedAt = null
+      finishRecording()
     }
     const interval = window.setInterval(async () => {
       let hasVideoTrack = false
@@ -67,17 +78,27 @@ function RecordingLifecycle() {
         elapsed > AUDIO_ONLY_START_DELAY_MS
       const decodeTimedOut =
         hasSubscribedTrack && elapsed > FRAME_DECODE_TIMEOUT_MS
+      const connectedRoomTimedOut =
+        connectedAt !== null &&
+        Date.now() - connectedAt >= CONNECTED_ROOM_START_FALLBACK_MS
 
-      if (hasDecodedFrame || audioIsReady || decodeTimedOut) {
+      if (
+        hasDecodedFrame ||
+        audioIsReady ||
+        decodeTimedOut ||
+        connectedRoomTimedOut
+      ) {
         window.clearInterval(interval)
         startRecording()
       }
     }, RECORDING_START_POLL_MS)
 
-    room.on(RoomEvent.Disconnected, finishRecording)
+    room.on(RoomEvent.Connected, markRoomConnected)
+    room.on(RoomEvent.Disconnected, markRoomDisconnected)
     return () => {
       window.clearInterval(interval)
-      room.off(RoomEvent.Disconnected, finishRecording)
+      room.off(RoomEvent.Connected, markRoomConnected)
+      room.off(RoomEvent.Disconnected, markRoomDisconnected)
     }
   }, [room])
 

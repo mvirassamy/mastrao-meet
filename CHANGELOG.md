@@ -1,5 +1,9 @@
 # Changelog
 
+- 2026-12-01: Start the LiveKit recording template after a bounded connected
+  fallback when no remote media track is subscribed, so concurrent meeting
+  recordings cannot remain blocked waiting for the Egress start signal.
+
 - 2026-11-29: Switch the workspace sidebar to Platform's light look: a
   near-white bar set off by a line, a soft blue current page, the dark logo
   and a white profile block.

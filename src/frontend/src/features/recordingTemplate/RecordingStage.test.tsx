@@ -1,10 +1,11 @@
 import { act, cleanup, render, screen } from '@testing-library/react'
-import { Track } from 'livekit-client'
+import { ConnectionState, RoomEvent, Track } from 'livekit-client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { RecordingStage } from './RecordingStage'
 
 const liveKit = vi.hoisted(() => ({
   room: {
+    state: 'connected' as ConnectionState,
     localParticipant: { identity: 'egress-recorder' },
     remoteParticipants: new Map(),
     on: vi.fn(),
@@ -38,6 +39,7 @@ vi.mock('./RecordingParticipantTile', () => ({
 beforeEach(() => {
   vi.useFakeTimers()
   liveKit.tracks = []
+  liveKit.room.state = ConnectionState.Connected
   liveKit.room.remoteParticipants = new Map()
   liveKit.room.on.mockClear()
   liveKit.room.off.mockClear()
@@ -128,5 +130,55 @@ describe('RecordingStage', () => {
 
     expect(log).toHaveBeenCalledOnce()
     expect(log).toHaveBeenCalledWith('START_RECORDING')
+  })
+
+  it('uses a bounded fallback when a connected room has no remote track', async () => {
+    const log = vi.spyOn(console, 'log').mockImplementation(() => undefined)
+
+    render(<RecordingStage />)
+    await act(() => vi.advanceTimersByTimeAsync(4_900))
+
+    expect(log).not.toHaveBeenCalled()
+
+    await act(() => vi.advanceTimersByTimeAsync(100))
+
+    expect(log).toHaveBeenCalledOnce()
+    expect(log).toHaveBeenCalledWith('START_RECORDING')
+  })
+
+  it('starts the fallback clock only after LiveKit connects', async () => {
+    const log = vi.spyOn(console, 'log').mockImplementation(() => undefined)
+    liveKit.room.state = ConnectionState.Disconnected
+
+    render(<RecordingStage />)
+    await act(() => vi.advanceTimersByTimeAsync(5_000))
+
+    expect(log).not.toHaveBeenCalled()
+
+    const connectedHandler = liveKit.room.on.mock.calls.find(
+      ([event]) => event === RoomEvent.Connected
+    )?.[1]
+    expect(connectedHandler).toBeTypeOf('function')
+    act(() => connectedHandler?.())
+    await act(() => vi.advanceTimersByTimeAsync(5_000))
+
+    expect(log).toHaveBeenCalledOnce()
+    expect(log).toHaveBeenCalledWith('START_RECORDING')
+  })
+
+  it('cancels the fallback clock when LiveKit disconnects', async () => {
+    const log = vi.spyOn(console, 'log').mockImplementation(() => undefined)
+
+    render(<RecordingStage />)
+    await act(() => vi.advanceTimersByTimeAsync(2_000))
+
+    const disconnectedHandler = liveKit.room.on.mock.calls.find(
+      ([event]) => event === RoomEvent.Disconnected
+    )?.[1]
+    expect(disconnectedHandler).toBeTypeOf('function')
+    act(() => disconnectedHandler?.())
+    await act(() => vi.advanceTimersByTimeAsync(5_000))
+
+    expect(log).not.toHaveBeenCalled()
   })
 })
