@@ -60,7 +60,7 @@ jobs:
         with:
           app-id: ${{ vars.MEET_DEPLOYMENTS_SIGNAL_APP_ID }}
           private-key: ${{ secrets.MEET_DEPLOYMENTS_SIGNAL_APP_PRIVATE_KEY }}
-          owner: mvirassamy
+          owner: Mastrao
           repositories: mastrao-deployments
           permission-actions: write
       - name: Dispatch existing Meet selection workflow on protected main
@@ -69,12 +69,26 @@ jobs:
           GH_TOKEN: ${{ steps.signal-token.outputs.token }}
         run: |
           set -euo pipefail
-          gh api --method POST \
-            repos/mvirassamy/mastrao-deployments/actions/workflows/prepare-meet-staging.yml/dispatches \
+          if ! target_identity="$(gh api --method GET /repositories/1413207111 \
+            --header 'Accept: application/vnd.github+json' \
+            --header 'X-GitHub-Api-Version: 2022-11-28' \
+            --jq '[.id, .full_name] | @tsv' 2>/dev/null)"; then
+            echo '::error::Meet Deployments target identity could not be verified' >&2
+            exit 1
+          fi
+          if [[ "$target_identity" != $'1413207111\tMastrao/mastrao-deployments' ]]; then
+            echo '::error::Meet Deployments target identity is not the reviewed Mastrao repository' >&2
+            exit 1
+          fi
+          if ! gh api --method POST \
+            repos/Mastrao/mastrao-deployments/actions/workflows/prepare-meet-staging.yml/dispatches \
             --header 'Accept: application/vnd.github+json' \
             --header 'X-GitHub-Api-Version: 2022-11-28' \
             --input "$RUNNER_TEMP/meet-promotion-dispatch.json" \
-            --silent
+            --silent >/dev/null 2>&1; then
+            echo '::error::Meet Deployments dispatch failed' >&2
+            exit 1
+          fi
           node --input-type=module <<'NODE'
           import { appendFileSync } from 'node:fs';
           const report = {
@@ -83,7 +97,7 @@ jobs:
             status: 'DISPATCH_ACCEPTED',
             source: { repository: 'mvirassamy/mastrao-meet', runId: Number(process.env.RUN_ID), runAttempt: Number(process.env.RUN_ATTEMPT) },
             signal: { runId: Number(process.env.GITHUB_RUN_ID), runAttempt: Number(process.env.GITHUB_RUN_ATTEMPT), codeSha: process.env.GITHUB_SHA },
-            receiver: { repository: 'mvirassamy/mastrao-deployments', workflow: 'prepare-meet-staging.yml', ref: 'main', operation: 'propose', runId: null },
+            receiver: { repository: 'Mastrao/mastrao-deployments', workflow: 'prepare-meet-staging.yml', ref: 'main', operation: 'propose', runId: null },
             deploymentApplied: false,
             automaticMeetDeliveryProven: false,
           };

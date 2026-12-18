@@ -5,7 +5,7 @@
 
 
 # Shared recording fixtures preserve cross-stage recovery contracts in one module.
-# pylint: disable=too-many-lines
+# pylint: disable=C0302
 
 import hashlib
 import io
