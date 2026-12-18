@@ -187,3 +187,24 @@ the Job result and ordinary CI artifacts are sufficient for this initial pilot.
 Before activation, a separate reviewed change must provide the actual bindings,
 bounded verifier, admission/RBAC scope, failure signaling and rollback procedure.
 No live adoption or automatic Meet delivery is claimed by this preparatory PR.
+
+
+## Prepared Mastrao Signal cutover
+
+The prepared Signal workflow targets `Mastrao/mastrao-deployments` through the
+existing Signal App and Actions-write-only token. Before its POST it reads
+repository ID `1413207111` and requires both that ID and the exact Mastrao name.
+Missing, unreadable, legacy or replaced identity stops without dispatch or an
+accepted-dispatch receipt. The source remains `mvirassamy/mastrao-meet`.
+
+This change is preparation for a coordinated transfer. Do not merge it into the
+protected default branch until the Mastrao installation, exact selected repository
+and Deployments target are ready and the cutover has separate approval. Otherwise
+an enabled Signal would stop against the still-personal target. There is no
+fallback to another account, new permission, new key or guard activation here.
+A green PR does not authorize the transfer or attest native staging delivery.
+
+Tests run the extracted shell boundary with a fake `gh`, synthetic token, fixed
+metadata and isolated temporary output. They cover refused identities, read
+failure, exact GET-before-POST ordering, dispatch failure propagation and bounded
+receipt claims. They never issue a live dispatch or read credentials.
