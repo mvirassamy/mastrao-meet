@@ -2,6 +2,7 @@
 
 - 2026-12-18: Prepare the Meet staging Signal target for Mastrao, checking
   the immutable Deployments identity before dispatch. Keep activation guarded.
+  Keep the existing recording lint exception scoped under pinned Pylint.
 
 - 2026-12-01: Start the LiveKit recording template after a bounded connected
   fallback when no remote media track is subscribed, so concurrent meeting

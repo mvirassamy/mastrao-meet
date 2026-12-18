@@ -208,3 +208,11 @@ Tests run the extracted shell boundary with a fake `gh`, synthetic token, fixed
 metadata and isolated temporary output. They cover refused identities, read
 failure, exact GET-before-POST ordering, dispatch failure propagation and bounded
 receipt claims. They never issue a live dispatch or read credentials.
+
+
+The companion lint adjustment spells the existing recording-test module exception
+as its equivalent diagnostic ID, `C0302`. This avoids Pylint 3.3.9 reusing an old
+symbolic/numeric alias location from another module. No lint rule, threshold,
+dependency or test body is changed. The minimal reproducer fails in sequence
+before the adjustment and passes afterward; the repository CI still runs all
+normal checks.
