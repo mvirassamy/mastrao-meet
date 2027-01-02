@@ -1,5 +1,8 @@
 # Changelog
 
+- 2027-01-02: Name the long-module exception the same way in every backend
+  test, so lint no longer fails depending on the order of the files.
+
 - 2026-12-01: Start the LiveKit recording template after a bounded connected
   fallback when no remote media track is subscribed, so concurrent meeting
   recordings cannot remain blocked waiting for the Egress start signal.
