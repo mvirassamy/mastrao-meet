@@ -2,7 +2,7 @@
 Tests for external API /room endpoint
 """
 
-# pylint: disable=W0621,C0302
+# pylint: disable=W0621,too-many-lines
 
 import uuid
 from datetime import datetime, timedelta, timezone
